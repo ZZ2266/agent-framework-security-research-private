@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760" role="img" aria-labelledby="title desc">
+  <title id="title">OpenClaw architecture and exec authorization boundary</title>
+  <desc id="desc">Messages enter the Gateway, drive an agent and tool request, pass through shell analysis and approval, and execute on a host or paired node.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L11,5.5 L0,11 z" fill="#60a5fa"/></marker>
+    <marker id="danger" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L11,5.5 L0,11 z" fill="#fb7185"/></marker>
+    <style>
+      .h { font: 700 30px 'Segoe UI', Arial, sans-serif; fill: #e2e8f0; }
+      .sub { font: 400 17px 'Segoe UI', Arial, sans-serif; fill: #94a3b8; }
+      .label { font: 700 17px 'Segoe UI', Arial, sans-serif; fill: #e2e8f0; }
+      .small { font: 400 15px 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; }
+      .group { fill: #0d1b2d; stroke: #334155; stroke-width: 2; }
+      .node { fill: #13283f; stroke: #38bdf8; stroke-width: 2; }
+      .policy { fill: #102d2b; stroke: #34d399; stroke-width: 2; }
+      .sink { fill: #281d3d; stroke: #c084fc; stroke-width: 2; }
+      .bug { fill: #3a1825; stroke: #fb7185; stroke-width: 2.5; }
+    </style>
+  </defs>
+  <rect width="1500" height="760" rx="28" fill="#08111f"/>
+  <text x="60" y="62" class="h">OpenClaw · model request to host effect</text>
+  <text x="60" y="96" class="sub">The approval engine and Bash are separate interpreters. Both bugs live in the semantic gap between them.</text>
+  <rect x="50" y="135" width="280" height="500" rx="22" class="group"/>
+  <text x="75" y="175" class="label" fill="#7dd3fc">INGRESS &amp; CONTROL</text>
+  <rect x="80" y="215" width="220" height="82" rx="15" class="node"/>
+  <text x="190" y="250" text-anchor="middle" class="label">Channels / UI / API</text>
+  <text x="190" y="275" text-anchor="middle" class="small">messages · attachments · RPC</text>
+  <rect x="80" y="345" width="220" height="96" rx="15" class="node"/>
+  <text x="190" y="382" text-anchor="middle" class="label">Gateway</text>
+  <text x="190" y="407" text-anchor="middle" class="small">auth · routing · sessions</text>
+  <rect x="80" y="490" width="220" height="96" rx="15" class="node"/>
+  <text x="190" y="527" text-anchor="middle" class="label">Agent + model</text>
+  <text x="190" y="552" text-anchor="middle" class="small">untrusted tool request</text>
+  <line x1="190" y1="297" x2="190" y2="330" stroke="#60a5fa" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="190" y1="441" x2="190" y2="475" stroke="#60a5fa" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="370" y="135" width="690" height="500" rx="22" class="group"/>
+  <text x="395" y="175" class="label" fill="#6ee7b7">EXEC POLICY PIPELINE</text>
+  <rect x="405" y="215" width="185" height="82" rx="15" class="policy"/>
+  <text x="497" y="248" text-anchor="middle" class="label">Parse &amp; explain</text>
+  <text x="497" y="273" text-anchor="middle" class="small">argv · spans · risks</text>
+  <rect x="625" y="215" width="185" height="82" rx="15" class="policy"/>
+  <text x="717" y="248" text-anchor="middle" class="label">Plan</text>
+  <text x="717" y="273" text-anchor="middle" class="small">command candidates</text>
+  <rect x="845" y="215" width="180" height="82" rx="15" class="policy"/>
+  <text x="935" y="248" text-anchor="middle" class="label">Authorize</text>
+  <text x="935" y="273" text-anchor="middle" class="small">allowlist · ask · safe</text>
+  <line x1="590" y1="256" x2="610" y2="256" stroke="#60a5fa" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="810" y1="256" x2="830" y2="256" stroke="#60a5fa" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="515" y="355" width="250" height="94" rx="15" class="policy"/>
+  <text x="640" y="392" text-anchor="middle" class="label">Render accepted shell text</text>
+  <text x="640" y="418" text-anchor="middle" class="small">safe builtins remain shell source</text>
+  <path d="M935 297 C935 330 640 325 640 340" fill="none" stroke="#60a5fa" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="405" y="500" width="280" height="92" rx="15" class="bug"/>
+  <text x="545" y="534" text-anchor="middle" class="label" fill="#fecdd3">Bug A · post-parse `test -v`</text>
+  <text x="545" y="561" text-anchor="middle" class="small" fill="#fecdd3">decode + glob + predicate re-evaluation</text>
+  <rect x="725" y="500" width="300" height="92" rx="15" class="bug"/>
+  <text x="875" y="534" text-anchor="middle" class="label" fill="#fecdd3">Bug B · legacy arithmetic</text>
+  <text x="875" y="561" text-anchor="middle" class="small" fill="#fecdd3">ANSI-C bytes become command syntax</text>
+  <path d="M640 449 C640 475 545 472 545 485" fill="none" stroke="#fb7185" stroke-width="3" marker-end="url(#danger)"/>
+  <path d="M640 449 C640 475 875 472 875 485" fill="none" stroke="#fb7185" stroke-width="3" marker-end="url(#danger)"/>
+  <rect x="1100" y="135" width="350" height="500" rx="22" class="group"/>
+  <text x="1125" y="175" class="label" fill="#d8b4fe">PRIVILEGED EFFECT</text>
+  <rect x="1135" y="215" width="280" height="100" rx="15" class="sink"/>
+  <text x="1275" y="254" text-anchor="middle" class="label">Real host shell</text>
+  <text x="1275" y="280" text-anchor="middle" class="small">Bash performs later expansion</text>
+  <rect x="1135" y="365" width="280" height="100" rx="15" class="sink"/>
+  <text x="1275" y="404" text-anchor="middle" class="label">Gateway or paired node</text>
+  <text x="1275" y="430" text-anchor="middle" class="small">process + filesystem authority</text>
+  <rect x="1135" y="515" width="280" height="78" rx="15" fill="#302718" stroke="#fbbf24" stroke-width="2"/>
+  <text x="1275" y="547" text-anchor="middle" class="label" fill="#fde68a">Boundary crossed</text>
+  <text x="1275" y="573" text-anchor="middle" class="small" fill="#fde68a">no allowlist entry or approval</text>
+  <line x1="1060" y1="402" x2="1120" y2="290" stroke="#fb7185" stroke-width="4" marker-end="url(#danger)"/>
+  <line x1="1275" y1="315" x2="1275" y2="350" stroke="#60a5fa" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="1275" y1="465" x2="1275" y2="500" stroke="#fb7185" stroke-width="3" marker-end="url(#danger)"/>
+  <rect x="50" y="675" width="1400" height="45" rx="12" fill="#0f1c2e" stroke="#334155"/>
+  <text x="750" y="704" text-anchor="middle" class="small">Review question: can Bash derive a more powerful program than the authorization plan approved?</text>
+</svg>

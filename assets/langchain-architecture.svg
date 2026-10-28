@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="800" viewBox="0 0 1500 800" role="img" aria-labelledby="title desc">
+  <title id="title">LangChain architecture and three security boundary failures</title>
+  <desc id="desc">LangChain composes serialization, model execution, human middleware, tools, and MCP transport adapters. Three bugs occur when values change meaning between layers.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L11,5.5 L0,11 z" fill="#60a5fa"/></marker>
+    <marker id="danger" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L11,5.5 L0,11 z" fill="#fb7185"/></marker>
+    <style>
+      .h { font: 700 30px 'Segoe UI', Arial, sans-serif; fill: #e2e8f0; }
+      .sub { font: 400 17px 'Segoe UI', Arial, sans-serif; fill: #94a3b8; }
+      .label { font: 700 17px 'Segoe UI', Arial, sans-serif; fill: #e2e8f0; }
+      .small { font: 400 15px 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; }
+      .group { fill: #0d1b2d; stroke: #334155; stroke-width: 2; }
+      .node { fill: #13283f; stroke: #38bdf8; stroke-width: 2; }
+      .middleware { fill: #102d2b; stroke: #34d399; stroke-width: 2; }
+      .sink { fill: #281d3d; stroke: #c084fc; stroke-width: 2; }
+      .bug { fill: #3a1825; stroke: #fb7185; stroke-width: 2.5; }
+    </style>
+  </defs>
+  <rect width="1500" height="800" rx="28" fill="#08111f"/>
+  <text x="60" y="62" class="h">LangChain · composition creates security boundaries between layers</text>
+  <text x="60" y="96" class="sub">Objects, transports, and human decisions must retain the meaning assigned by the layer that validated them.</text>
+  <rect x="55" y="135" width="410" height="570" rx="22" class="group"/>
+  <text x="80" y="175" class="label" fill="#7dd3fc">OBJECT &amp; CONFIGURATION INPUTS</text>
+  <rect x="90" y="220" width="330" height="82" rx="15" class="node"/>
+  <text x="255" y="253" text-anchor="middle" class="label">Serialized manifest</text>
+  <text x="255" y="278" text-anchor="middle" class="small">constructor dictionaries + nested values</text>
+  <rect x="90" y="350" width="330" height="110" rx="15" class="bug"/>
+  <text x="255" y="386" text-anchor="middle" class="label" fill="#fecdd3">Bug C · nested Jinja</text>
+  <text x="255" y="414" text-anchor="middle" class="small" fill="#fecdd3">Reviver validates explicit constructors</text>
+  <text x="255" y="438" text-anchor="middle" class="small" fill="#fecdd3">Pydantic creates forbidden prompt later</text>
+  <line x1="255" y1="302" x2="255" y2="335" stroke="#fb7185" stroke-width="3" marker-end="url(#danger)"/>
+  <rect x="90" y="520" width="330" height="110" rx="15" class="sink"/>
+  <text x="255" y="558" text-anchor="middle" class="label">Prompt formatting</text>
+  <text x="255" y="585" text-anchor="middle" class="small">live object graph + method calls</text>
+  <text x="255" y="609" text-anchor="middle" class="small">Python process authority</text>
+  <line x1="255" y1="460" x2="255" y2="505" stroke="#fb7185" stroke-width="3" marker-end="url(#danger)"/>
+  <rect x="505" y="135" width="480" height="570" rx="22" class="group"/>
+  <text x="530" y="175" class="label" fill="#6ee7b7">AGENT GRAPH &amp; HUMAN POLICY</text>
+  <rect x="545" y="215" width="180" height="82" rx="15" class="node"/>
+  <text x="635" y="248" text-anchor="middle" class="label">Model node</text>
+  <text x="635" y="273" text-anchor="middle" class="small">tool name · args · ID</text>
+  <rect x="770" y="215" width="175" height="82" rx="15" class="middleware"/>
+  <text x="857" y="248" text-anchor="middle" class="label">Middleware</text>
+  <text x="857" y="273" text-anchor="middle" class="small">review + state</text>
+  <line x1="725" y1="256" x2="755" y2="256" stroke="#60a5fa" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="585" y="350" width="320" height="120" rx="15" class="bug"/>
+  <text x="745" y="386" text-anchor="middle" class="label" fill="#fecdd3">Bug E · empty tool-call ID</text>
+  <text x="745" y="414" text-anchor="middle" class="small" fill="#fecdd3">reviewer edits dangerous action</text>
+  <text x="745" y="438" text-anchor="middle" class="small" fill="#fecdd3">truthiness check drops replacement</text>
+  <path d="M857 297 C857 325 745 320 745 335" fill="none" stroke="#fb7185" stroke-width="3" marker-end="url(#danger)"/>
+  <rect x="585" y="530" width="320" height="100" rx="15" class="sink"/>
+  <text x="745" y="568" text-anchor="middle" class="label">Tool handler</text>
+  <text x="745" y="595" text-anchor="middle" class="small">original model action executes</text>
+  <line x1="745" y1="470" x2="745" y2="515" stroke="#fb7185" stroke-width="3" marker-end="url(#danger)"/>
+  <path d="M745 630 C745 675 635 675 635 312" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="8 8" marker-end="url(#arrow)"/>
+  <rect x="1025" y="135" width="420" height="570" rx="22" class="group"/>
+  <text x="1050" y="175" class="label" fill="#d8b4fe">MCP ADAPTER &amp; DEPENDENCY</text>
+  <rect x="1065" y="220" width="340" height="82" rx="15" class="node"/>
+  <text x="1235" y="253" text-anchor="middle" class="label">Raw target string</text>
+  <text x="1235" y="278" text-anchor="middle" class="small">accepted as HTTP(S) by Pydantic</text>
+  <rect x="1065" y="350" width="340" height="120" rx="15" class="bug"/>
+  <text x="1235" y="386" text-anchor="middle" class="label" fill="#fecdd3">Bug D · URL/path conflict</text>
+  <text x="1235" y="414" text-anchor="middle" class="small" fill="#fecdd3">unchanged raw string crosses layer</text>
+  <text x="1235" y="438" text-anchor="middle" class="small" fill="#fecdd3">FastMCP checks local path first</text>
+  <line x1="1235" y1="302" x2="1235" y2="335" stroke="#fb7185" stroke-width="3" marker-end="url(#danger)"/>
+  <rect x="1065" y="530" width="340" height="100" rx="15" class="sink"/>
+  <text x="1235" y="568" text-anchor="middle" class="label">Python stdio transport</text>
+  <text x="1235" y="595" text-anchor="middle" class="small">matching local script starts</text>
+  <line x1="1235" y1="470" x2="1235" y2="515" stroke="#fb7185" stroke-width="3" marker-end="url(#danger)"/>
+  <rect x="55" y="735" width="1390" height="42" rx="12" fill="#0f1c2e" stroke="#334155"/>
+  <text x="750" y="762" text-anchor="middle" class="small">Review question: does the value keep the same type, identity, and interpretation after validation?</text>
+</svg>

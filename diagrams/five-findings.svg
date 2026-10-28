@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="980" viewBox="0 0 1500 980" role="img" aria-labelledby="title desc">
+  <title id="title">Comparison of five semantic-drift vulnerabilities</title>
+  <desc id="desc">Five rows show the representation checked, the transformation missed, and the privileged effect for two OpenClaw and three LangChain findings.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fb7185"/></marker>
+    <style>
+      .h { font: 700 30px 'Segoe UI', Arial, sans-serif; fill: #e2e8f0; }
+      .sub { font: 400 17px 'Segoe UI', Arial, sans-serif; fill: #94a3b8; }
+      .head { font: 700 16px 'Segoe UI', Arial, sans-serif; fill: #94a3b8; letter-spacing: 1px; }
+      .name { font: 700 17px 'Segoe UI', Arial, sans-serif; fill: #e2e8f0; }
+      .text { font: 400 15px 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; }
+      .check { fill: #102d2b; stroke: #34d399; stroke-width: 2; }
+      .drift { fill: #3a1825; stroke: #fb7185; stroke-width: 2.5; }
+      .effect { fill: #281d3d; stroke: #c084fc; stroke-width: 2; }
+    </style>
+  </defs>
+  <rect width="1500" height="980" rx="28" fill="#08111f"/>
+  <text x="60" y="62" class="h">Five findings · where the meaning changes</text>
+  <text x="60" y="96" class="sub">Each row connects the representation a control checked to the representation that reached a privileged sink.</text>
+  <text x="65" y="150" class="head">FINDING</text>
+  <text x="370" y="150" class="head">CONTROL CHECKED</text>
+  <text x="790" y="150" class="head">MISSED TRANSFORMATION</text>
+  <text x="1190" y="150" class="head">ACTUAL EFFECT</text>
+
+  <g>
+    <rect x="45" y="175" width="1410" height="135" rx="18" fill="#0d1b2d" stroke="#1e3a5f"/>
+    <text x="65" y="220" class="name" fill="#7dd3fc">OpenClaw A</text><text x="65" y="247" class="text">`test -v` synthesis</text><text x="65" y="273" class="text">workspace file required</text>
+    <rect x="340" y="197" width="310" height="90" rx="14" class="check"/><text x="495" y="232" text-anchor="middle" class="name">argv lacks exact `-v`</text><text x="495" y="260" text-anchor="middle" class="text">segment marked safe builtin</text>
+    <rect x="755" y="197" width="330" height="90" rx="14" class="drift"/><text x="920" y="228" text-anchor="middle" class="name" fill="#fecdd3">decode + NUL removal + glob</text><text x="920" y="256" text-anchor="middle" class="text" fill="#fecdd3">Bash creates `-v` after approval</text>
+    <rect x="1170" y="197" width="245" height="90" rx="14" class="effect"/><text x="1292" y="232" text-anchor="middle" class="name">subscript executes</text><text x="1292" y="260" text-anchor="middle" class="text">host command runs</text>
+    <line x1="650" y1="242" x2="740" y2="242" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)"/><line x1="1085" y1="242" x2="1155" y2="242" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="45" y="325" width="1410" height="135" rx="18" fill="#0d1b2d" stroke="#1e3a5f"/>
+    <text x="65" y="370" class="name" fill="#7dd3fc">OpenClaw B</text><text x="65" y="397" class="text">legacy arithmetic</text><text x="65" y="423" class="text">no prepared file</text>
+    <rect x="340" y="347" width="310" height="90" rx="14" class="check"/><text x="495" y="382" text-anchor="middle" class="name">`:` is a safe builtin</text><text x="495" y="410" text-anchor="middle" class="text">no visible substitution</text>
+    <rect x="755" y="347" width="330" height="90" rx="14" class="drift"/><text x="920" y="378" text-anchor="middle" class="name" fill="#fecdd3">ANSI-C decode + `$[...]`</text><text x="920" y="406" text-anchor="middle" class="text" fill="#fecdd3">recursive arithmetic evaluation</text>
+    <rect x="1170" y="347" width="245" height="90" rx="14" class="effect"/><text x="1292" y="382" text-anchor="middle" class="name">hidden syntax runs</text><text x="1292" y="410" text-anchor="middle" class="text">host command runs</text>
+    <line x1="650" y1="392" x2="740" y2="392" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)"/><line x1="1085" y1="392" x2="1155" y2="392" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="45" y="475" width="1410" height="135" rx="18" fill="#0d1b2d" stroke="#2b2852"/>
+    <text x="65" y="520" class="name" fill="#d8b4fe">LangChain C</text><text x="65" y="547" class="text">nested Jinja</text><text x="65" y="573" class="text">typed prompt field</text>
+    <rect x="340" y="497" width="310" height="90" rx="14" class="check"/><text x="495" y="532" text-anchor="middle" class="name">constructor dict validated</text><text x="495" y="560" text-anchor="middle" class="text">explicit Jinja is blocked</text>
+    <rect x="755" y="497" width="330" height="90" rx="14" class="drift"/><text x="920" y="528" text-anchor="middle" class="name" fill="#fecdd3">Pydantic coerces plain dict</text><text x="920" y="556" text-anchor="middle" class="text" fill="#fecdd3">forbidden object appears later</text>
+    <rect x="1170" y="497" width="245" height="90" rx="14" class="effect"/><text x="1292" y="532" text-anchor="middle" class="name">Jinja formats</text><text x="1292" y="560" text-anchor="middle" class="text">Python code path reached</text>
+    <line x1="650" y1="542" x2="740" y2="542" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)"/><line x1="1085" y1="542" x2="1155" y2="542" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="45" y="625" width="1410" height="135" rx="18" fill="#0d1b2d" stroke="#2b2852"/>
+    <text x="65" y="670" class="name" fill="#d8b4fe">LangChain D</text><text x="65" y="697" class="text">MCP URL/path</text><text x="65" y="723" class="text">matching script required</text>
+    <rect x="340" y="647" width="310" height="90" rx="14" class="check"/><text x="495" y="682" text-anchor="middle" class="name">Pydantic sees HTTP scheme</text><text x="495" y="710" text-anchor="middle" class="text">raw string is accepted</text>
+    <rect x="755" y="647" width="330" height="90" rx="14" class="drift"/><text x="920" y="678" text-anchor="middle" class="name" fill="#fecdd3">FastMCP checks path first</text><text x="920" y="706" text-anchor="middle" class="text" fill="#fecdd3">same string changes domain</text>
+    <rect x="1170" y="647" width="245" height="90" rx="14" class="effect"/><text x="1292" y="682" text-anchor="middle" class="name">stdio transport</text><text x="1292" y="710" text-anchor="middle" class="text">local script starts</text>
+    <line x1="650" y1="692" x2="740" y2="692" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)"/><line x1="1085" y1="692" x2="1155" y2="692" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="45" y="775" width="1410" height="135" rx="18" fill="#0d1b2d" stroke="#2b2852"/>
+    <text x="65" y="820" class="name" fill="#d8b4fe">LangChain E</text><text x="65" y="847" class="text">HITL empty ID</text><text x="65" y="873" class="text">default batched mode</text>
+    <rect x="340" y="797" width="310" height="90" rx="14" class="check"/><text x="495" y="832" text-anchor="middle" class="name">reviewer edits action</text><text x="495" y="860" text-anchor="middle" class="text">empty string is a valid ID</text>
+    <rect x="755" y="797" width="330" height="90" rx="14" class="drift"/><text x="920" y="828" text-anchor="middle" class="name" fill="#fecdd3">truthiness drops edit record</text><text x="920" y="856" text-anchor="middle" class="text" fill="#fecdd3">valid identity treated as absent</text>
+    <rect x="1170" y="797" width="245" height="90" rx="14" class="effect"/><text x="1292" y="832" text-anchor="middle" class="name">original action</text><text x="1292" y="860" text-anchor="middle" class="text">tool executes it</text>
+    <line x1="650" y1="842" x2="740" y2="842" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)"/><line x1="1085" y1="842" x2="1155" y2="842" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)"/>
+  </g>
+  <text x="750" y="948" text-anchor="middle" class="sub">Green: control decision · Red: semantic drift · Purple: privileged effect</text>
+</svg>

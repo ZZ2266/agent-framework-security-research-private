@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>When Text Becomes Authority — Private Security Research</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070d18;
+      --surface: #0d1727;
+      --surface-2: #111f33;
+      --line: #27364d;
+      --text: #e5edf8;
+      --muted: #9aa9bc;
+      --blue: #7dd3fc;
+      --green: #6ee7b7;
+      --rose: #fda4af;
+      --purple: #d8b4fe;
+      --amber: #fde68a;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% -10%, rgba(56, 189, 248, .16), transparent 32rem),
+        radial-gradient(circle at 90% 5%, rgba(192, 132, 252, .13), transparent 30rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+
+    a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: #bae6fd; }
+    code, pre { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; }
+    code { color: #dbeafe; }
+    img { display: block; max-width: 100%; }
+
+    .wrap { width: min(calc(100% - 2rem), var(--max)); margin: 0 auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(71, 85, 105, .65);
+      background: rgba(7, 13, 24, .88);
+      backdrop-filter: blur(18px);
+    }
+    .topbar .wrap { min-height: 64px; display: flex; align-items: center; gap: 1.5rem; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: .7rem; font-weight: 750; letter-spacing: -.01em; }
+    .brand-mark { width: 12px; height: 12px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 6px rgba(251, 113, 133, .13); }
+    nav { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: flex-end; }
+    nav a { color: var(--muted); text-decoration: none; font-size: .9rem; }
+    nav a:hover { color: var(--text); }
+
+    .hero { padding: 7rem 0 4.5rem; }
+    .eyebrow { color: var(--rose); font-weight: 750; letter-spacing: .14em; font-size: .78rem; }
+    h1 { max-width: 920px; margin: .8rem 0 1.25rem; font-size: clamp(2.8rem, 7vw, 5.9rem); line-height: .98; letter-spacing: -.055em; }
+    .dek { max-width: 850px; margin: 0; color: #bfccdc; font-size: clamp(1.05rem, 2vw, 1.32rem); }
+    .meta { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .7rem; }
+    .pill { border: 1px solid var(--line); border-radius: 999px; padding: .45rem .75rem; background: rgba(15, 28, 46, .72); color: var(--muted); font-size: .86rem; }
+    .pill.private { color: #fecdd3; border-color: rgba(251, 113, 133, .5); background: rgba(76, 25, 42, .48); }
+
+    .warning { margin: 0 0 4.5rem; border: 1px solid rgba(251, 113, 133, .45); border-left: 5px solid #fb7185; background: linear-gradient(90deg, rgba(76, 25, 42, .7), rgba(13, 23, 39, .86)); border-radius: 16px; padding: 1.25rem 1.4rem; }
+    .warning strong { color: #fecdd3; }
+
+    section { padding: 4.5rem 0; border-top: 1px solid rgba(51, 65, 85, .56); }
+    .section-head { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 3rem; align-items: start; margin-bottom: 2.2rem; }
+    .kicker { color: var(--blue); font-size: .8rem; font-weight: 750; letter-spacing: .12em; }
+    h2 { margin: .35rem 0 0; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.06; letter-spacing: -.035em; }
+    h3 { margin: 0 0 .75rem; font-size: 1.28rem; line-height: 1.25; }
+    .section-copy { margin: .25rem 0 0; color: var(--muted); font-size: 1.04rem; }
+
+    figure { margin: 2rem 0 0; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: #08111f; box-shadow: 0 25px 70px rgba(0, 0, 0, .28); }
+    figure img { width: 100%; height: auto; }
+    figcaption { border-top: 1px solid var(--line); padding: .9rem 1.1rem; color: var(--muted); font-size: .88rem; background: #0d1727; }
+    .source-link { float: right; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .card { border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(150deg, rgba(17, 31, 51, .92), rgba(10, 20, 34, .94)); padding: 1.35rem; }
+    .card p { margin: 0; color: var(--muted); }
+    .card.openclaw { border-top: 3px solid #38bdf8; }
+    .card.langchain { border-top: 3px solid #c084fc; }
+    .card.control { border-top: 3px solid #34d399; }
+    .card.drift { border-top: 3px solid #fb7185; }
+    .surface-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin-top: 1.3rem; }
+    .surface { min-height: 112px; border: 1px solid var(--line); border-radius: 14px; padding: 1rem; background: rgba(8, 17, 31, .6); }
+    .surface b { display: block; margin-bottom: .3rem; color: var(--text); }
+    .surface span { color: var(--muted); font-size: .9rem; }
+
+    .finding-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .finding { grid-column: span 2; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 1.25rem; }
+    .finding:nth-child(1), .finding:nth-child(2) { grid-column: span 3; }
+    .finding .num { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; margin-bottom: 1rem; font-weight: 800; background: rgba(251, 113, 133, .15); color: var(--rose); }
+    .finding .project { color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; font-weight: 800; }
+    .finding p { color: var(--muted); }
+    .flow { display: grid; gap: .55rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+    .flow li { border-left: 3px solid var(--line); padding-left: .75rem; color: #cbd5e1; font-size: .9rem; }
+    .flow li:nth-child(1) { border-color: #34d399; }
+    .flow li:nth-child(2) { border-color: #fb7185; }
+    .flow li:nth-child(3) { border-color: #c084fc; }
+
+    .quote { margin: 2rem 0; border-left: 4px solid #fbbf24; padding: .25rem 0 .25rem 1.25rem; color: #fde68a; font-size: clamp(1.25rem, 2.5vw, 1.85rem); line-height: 1.35; }
+    .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; counter-reset: item; }
+    .principle { counter-increment: item; border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem; background: var(--surface); }
+    .principle::before { content: "0" counter(item); display: block; margin-bottom: 1rem; color: var(--green); font-weight: 800; }
+    .principle p { color: var(--muted); margin-bottom: 0; }
+
+    .status-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; border: 1px solid var(--line); background: var(--surface); }
+    .status-table th, .status-table td { padding: .9rem 1rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .status-table th { color: var(--muted); font-size: .78rem; letter-spacing: .09em; text-transform: uppercase; }
+    .status-table td { color: #cbd5e1; }
+    .status-table tr:last-child td { border-bottom: 0; }
+    .ok { color: var(--green); }
+    .pending { color: var(--amber); }
+
+    footer { padding: 3.5rem 0 5rem; color: var(--muted); }
+    footer .wrap { display: flex; justify-content: space-between; gap: 2rem; align-items: start; }
+    footer p { margin: 0; max-width: 740px; }
+
+    @media (max-width: 860px) {
+      .topbar { position: static; }
+      nav { display: none; }
+      .hero { padding-top: 4rem; }
+      .section-head, .grid-2, .surface-list, .principles { grid-template-columns: 1fr; }
+      .section-head { gap: 1rem; }
+      .finding-grid { grid-template-columns: 1fr; }
+      .finding, .finding:nth-child(1), .finding:nth-child(2) { grid-column: auto; }
+      .status-table { display: block; overflow-x: auto; }
+      footer .wrap { display: block; }
+      .source-link { float: none; display: block; margin-top: .35rem; }
+    }
+
+    @media print {
+      :root { color-scheme: light; }
+      body { background: white; color: #111827; }
+      .topbar { position: static; background: white; }
+      nav { display: none; }
+      .card, .finding, .principle, .status-table, figcaption { background: white; color: #111827; }
+      .card p, .finding p, .principle p, .section-copy, footer { color: #475569; }
+      figure { break-inside: avoid; }
+      a { color: #075985; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Private agent-framework research</div>
+      <nav aria-label="Article sections">
+        <a href="#pattern">Pattern</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#surface">Attack surface</a>
+        <a href="#findings">Findings</a>
+        <a href="#defense">Defense</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="eyebrow">PRIVATE · COORDINATED-DISCLOSURE DRAFT</div>
+      <h1>When text becomes authority.</h1>
+      <p class="dek">A visual analysis of OpenClaw and LangChain: how five confirmed security failures let a value pass one control, change meaning in a later layer, and reach a privileged effect.</p>
+      <div class="meta">
+        <span class="pill private">Do not redistribute</span>
+        <span class="pill">Research date · 2026-10-28</span>
+        <span class="pill">2 OpenClaw findings</span>
+        <span class="pill">3 LangChain findings</span>
+        <span class="pill">Harmless local proofs</span>
+      </div>
+    </div>
+
+    <div class="wrap warning" role="note">
+      <strong>Embargo notice.</strong> Not all findings are fixed or publicly disclosed. Keep this repository private; do not enable Pages, create a public fork, or publish the payloads before maintainer coordination.
+    </div>
+
+    <section id="pattern">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">THE SHARED PATTERN</div><h2>Validation is only as strong as the next interpreter.</h2></div>
+          <p class="section-copy">Agent frameworks translate model-influenced data into shell commands, Python objects, transports, and tool actions. The decisive security property is preserving the meaning of the validated representation until the action executes.</p>
+        </div>
+        <figure>
+          <img src="assets/semantic-gap.svg" alt="Diagram showing untrusted input accepted by a control, changed by a later transformation, and reaching a privileged effect">
+          <figcaption>The common mechanism behind all five findings. <a class="source-link" href="diagrams/semantic-gap.svg">Editable SVG source</a></figcaption>
+        </figure>
+        <p class="quote">Authorize the object that will actually execute—not an earlier representation that another layer can reinterpret.</p>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">STRUCTURE &amp; MECHANISM</div><h2>Two architectures, two places where authority accumulates.</h2></div>
+          <p class="section-copy">OpenClaw is a local-first runtime and control plane around an agent. LangChain is a compositional Python framework embedded inside an application. The different shapes produce different high-value trust boundaries.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card openclaw">
+            <h3>OpenClaw · runtime and control plane</h3>
+            <p>Channels and clients reach a long-lived Gateway. The Gateway owns routing, sessions, policy, approvals, and execution placement. Model-generated tool requests can reach the gateway host, sandbox, or paired node.</p>
+          </article>
+          <article class="card langchain">
+            <h3>LangChain · composition and graph execution</h3>
+            <p>Applications combine prompts, models, tools, middleware, serialization, MCP adapters, and provider integrations. Security contracts are distributed across framework and dependency boundaries.</p>
+          </article>
+        </div>
+
+        <figure>
+          <img src="assets/openclaw-architecture.svg" alt="OpenClaw architecture from channels through gateway and exec authorization to host shell">
+          <figcaption>OpenClaw's decisive gap is between policy interpretation and the real shell. <a class="source-link" href="diagrams/openclaw-architecture.svg">Editable SVG source</a></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/langchain-architecture.svg" alt="LangChain architecture showing serialization, agent middleware, tools, MCP adapter, and three security failures">
+          <figcaption>LangChain's gaps occur where types, identities, and transport meanings cross layers. <a class="source-link" href="diagrams/langchain-architecture.svg">Editable SVG source</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="surface">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">ATTACK SURFACE</div><h2>Follow authority transitions, not just endpoints.</h2></div>
+          <p class="section-copy">The attacker may be a remote user, malicious retrieved content, a model response, an MCP target, or an untrusted serialized artifact. The question is what privileged sink becomes reachable after policy, normalization, or review.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card openclaw">
+            <h3>OpenClaw surfaces</h3>
+            <div class="surface-list">
+              <div class="surface"><b>Gateway ingress</b><span>Messages, attachments, RPCs, sender identity.</span></div>
+              <div class="surface"><b>Model boundary</b><span>Prompt-influenced tool calls and arguments.</span></div>
+              <div class="surface"><b>Host execution</b><span>Shell source, argv, cwd, referenced files.</span></div>
+              <div class="surface"><b>Workspace</b><span>Files that can change later command meaning.</span></div>
+              <div class="surface"><b>Plugins &amp; skills</b><span>Trusted installed code and instructions.</span></div>
+              <div class="surface"><b>Paired nodes</b><span>Remote process and device capabilities.</span></div>
+            </div>
+          </article>
+          <article class="card langchain">
+            <h3>LangChain surfaces</h3>
+            <div class="surface-list">
+              <div class="surface"><b>Model output</b><span>Tool names, arguments, IDs, structured output.</span></div>
+              <div class="surface"><b>Middleware</b><span>Review decisions, state, filtering, routing.</span></div>
+              <div class="surface"><b>Serialization</b><span>Constructors, kwargs, typed nested fields.</span></div>
+              <div class="surface"><b>Prompt templates</b><span>Format selection and callable object graph.</span></div>
+              <div class="surface"><b>MCP adapters</b><span>Raw strings, paths, and inferred transports.</span></div>
+              <div class="surface"><b>Integrations</b><span>Dependency-specific parsing and credentials.</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="findings">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">FIVE CONFIRMED FINDINGS</div><h2>Different transformations, identical failure shape.</h2></div>
+          <p class="section-copy">Each proof was executed locally against the pinned source revision and used harmless marker text or files. Preconditions are stated explicitly; private-duplicate risk remains.</p>
+        </div>
+
+        <figure>
+          <img src="assets/five-findings.svg" alt="Five-row diagram comparing the checked representation, missed transformation, and actual effect for all findings">
+          <figcaption>A compact map of the five semantic drifts. <a class="source-link" href="diagrams/five-findings.svg">Editable SVG source</a></figcaption>
+        </figure>
+
+        <div class="finding-grid">
+          <article class="finding">
+            <span class="num">A</span><div class="project">OpenClaw</div><h3>Post-parse synthesis of <code>test -v</code></h3>
+            <p>The parser sees no exact <code>-v</code>. Bash later constructs it through ANSI-C decoding, NUL removal, and pathname expansion, then evaluates the array subscript.</p>
+            <ul class="flow"><li>Checked: safe predicate argv</li><li>Drift: decoded token + glob</li><li>Effect: nested host command</li></ul>
+          </article>
+          <article class="finding">
+            <span class="num">B</span><div class="project">OpenClaw</div><h3>Hidden command syntax in legacy arithmetic</h3>
+            <p>A <code>:</code> command is trusted as a safe builtin. ANSI-C escapes reconstruct command-substitution syntax inside <code>$[...]</code>, which Bash evaluates recursively.</p>
+            <ul class="flow"><li>Checked: safe builtin</li><li>Drift: decode + arithmetic evaluation</li><li>Effect: nested host command</li></ul>
+          </article>
+          <article class="finding">
+            <span class="num">C</span><div class="project">LangChain</div><h3>Nested Jinja after validation</h3>
+            <p>The loader blocks explicit Jinja constructors, but Pydantic later coerces a plain dictionary into a typed Jinja prompt after the validator returns.</p>
+            <ul class="flow"><li>Checked: constructor dictionaries</li><li>Drift: dict-to-model coercion</li><li>Effect: active Jinja formatter</li></ul>
+          </article>
+          <article class="finding">
+            <span class="num">D</span><div class="project">LangChain</div><h3>MCP URL/path interpretation conflict</h3>
+            <p>Pydantic accepts an HTTP-scheme string. FastMCP receives the unchanged raw value, checks filesystem semantics first, and selects a local Python transport.</p>
+            <ul class="flow"><li>Checked: URL scheme</li><li>Drift: path-first dependency inference</li><li>Effect: local script process</li></ul>
+          </article>
+          <article class="finding">
+            <span class="num">E</span><div class="project">LangChain</div><h3>Empty ID drops a human edit</h3>
+            <p>An empty tool-call ID is accepted, but a truthiness test omits the reviewer's replacement from the edit map. The original model action reaches the tool.</p>
+            <ul class="flow"><li>Checked: human edit decision</li><li>Drift: valid ID treated as absent</li><li>Effect: original action executes</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="defense">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">DEFENSIVE DESIGN</div><h2>Keep the checked representation stable.</h2></div>
+          <p class="section-copy">The most durable fixes remove ambiguity instead of adding another blacklist entry. A security decision should bind to the exact object, transport, identity, or command that reaches the sink.</p>
+        </div>
+        <div class="principles">
+          <article class="principle"><h3>Normalize once</h3><p>Convert raw input to a typed representation at the boundary and pass that representation onward. Do not return to the ambiguous string.</p></article>
+          <article class="principle"><h3>Validate after coercion</h3><p>Inspect the final runtime object graph after defaults, schema conversion, and nested type construction have completed.</p></article>
+          <article class="principle"><h3>Narrow shell grammar</h3><p>Prefer structured executable-plus-argv calls. If shell source is necessary, reject transformations the policy cannot model exactly.</p></article>
+          <article class="principle"><h3>Bind human decisions</h3><p>Use stable, non-ambiguous identities. An edit or rejection must permanently consume the original action's authority.</p></article>
+          <article class="principle"><h3>Make transports explicit</h3><p>Construct the intended HTTP or stdio transport rather than delegating a raw string to a second inference engine.</p></article>
+          <article class="principle"><h3>Test through effect</h3><p>Exercise the real shell, Pydantic model, dependency version, checkpoint, and tool handler—not only a parser or mocked layer.</p></article>
+        </div>
+
+        <table class="status-table" aria-label="Disclosure status">
+          <thead><tr><th>Project</th><th>Validated revision</th><th>Private status</th></tr></thead>
+          <tbody>
+            <tr><td>OpenClaw</td><td><code>ac0ca14148a7…</code>, Node <code>v24.16.0</code></td><td class="ok">Submitted privately as two GitHub advisories</td></tr>
+            <tr><td>LangChain</td><td><code>facf2788ae1f…</code>, Python 3.13</td><td class="pending">Three reports prepared; authenticated Intigriti submission pending</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>Private research artifact.</strong> This visual page contains no external scripts, fonts, analytics, or image hosts. All diagrams are local, editable SVGs. See <a href="README.md">the full article</a>, <a href="notes/source-analysis.md">source analysis</a>, and <a href="SECURITY.md">disclosure handling policy</a>.</p>
+      <p>Reporter: <code>@ZZ2266</code></p>
+    </div>
+  </footer>
+</body>
+</html>

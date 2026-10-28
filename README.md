@@ -6,6 +6,8 @@
 >
 > This repository contains security findings that are not all fixed or publicly disclosed. It is intentionally private. Do not enable GitHub Pages, create a public fork, quote payloads publicly, or publish screenshots before the affected maintainers coordinate disclosure.
 
+**Visual version:** open [`index.html`](index.html) locally for a responsive, diagram-rich presentation. Its four editable SVG sources are in [`diagrams/`](diagrams/), with renderer-validated copies in [`assets/`](assets/).
+
 **Research date:** 2026-10-28  
 **Projects:** OpenClaw and LangChain Python  
 **Method:** source review plus harmless, local dynamic proofs  
